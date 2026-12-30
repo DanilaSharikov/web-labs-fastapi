@@ -1,17 +1,16 @@
-# Task Manager API — lab-10-cicd
-Python 3.11, FastAPI, SQLAlchemy, Alembic.
+# Лабораторная работа №1: FastAPI и CRUD в памяти
+
+Python 3.11+. Из корня папки проекта в PowerShell:
 
 ```powershell
-python -m pip install -r requirements.txt
-alembic upgrade head
-python -m uvicorn app.main:app --reload
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
 ```
-Swagger: http://127.0.0.1:8000/docs
 
-Тесты: `python -m pytest`. DATABASE_URL задаёт адрес БД (по умолчанию SQLite). APP_SECRET_KEY — секрет JWT, UPLOAD_DIR — папка вложений. Для существующей БД ЛР2 без alembic_version сначала сделайте резервную копию и выполните `alembic stamp 0001`, только если схема соответствует ЛР2.
+Документация: http://127.0.0.1:8000/docs
+Тесты: `pytest -q`. После перезапуска сервера список задач обнуляется.
+Для следующей лабораторной используйте проект lab-02: он продолжает тот же API, но данные сохраняет в SQLite.
 
-Docker: `docker compose up --build`. Для локального деплоя скопируйте .env.example в .env, задайте секрет и запустите Compose. Миграции выполняются при старте.
-
-Пример: POST /api/v1/auth/register с JSON {"username":"student","password":"password123"}, затем POST /api/v1/auth/login с теми же данными. Передайте access_token как Bearer.
-
-Учебная версия: используйте отдельную БД для каждой ветки либо применяйте миграции последовательно. Перед откатом сохраните резервную копию.
+Рекомендуемая ветка Git: `lab-01-basic-api`.

@@ -1,7 +1,32 @@
-from app.repositories import tasks as repository
-async def list_tasks(session): return await repository.list_tasks(session)
-async def find_task(session,task_id): return await repository.find_task(session,task_id)
-async def create_task(session,data): return await repository.create_task(session,data)
-async def update_task(session,task_id,data): return await repository.update_task(session,task_id,data)
-async def delete_task(session,task_id): return await repository.delete_task(session,task_id)
-async def page_tasks(session,*args): return await repository.page_tasks(session,*args)
+from app.schemas.tasks import TaskCreate, TaskRead
+
+_tasks: dict[int, TaskRead] = {}
+_next_id = 1
+
+
+def list_tasks() -> list[TaskRead]:
+    return list(_tasks.values())
+
+
+def find_task(task_id: int) -> TaskRead | None:
+    return _tasks.get(task_id)
+
+
+def create_task(data: TaskCreate) -> TaskRead:
+    global _next_id
+    task = TaskRead(id=_next_id, **data.model_dump())
+    _tasks[_next_id] = task
+    _next_id += 1
+    return task
+
+
+def update_task(task_id: int, data: TaskCreate) -> TaskRead | None:
+    if task_id not in _tasks:
+        return None
+    task = TaskRead(id=task_id, **data.model_dump())
+    _tasks[task_id] = task
+    return task
+
+
+def delete_task(task_id: int) -> bool:
+    return _tasks.pop(task_id, None) is not None
